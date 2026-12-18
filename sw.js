@@ -1,5 +1,5 @@
 // Service Worker for PLANTA 14 CADETES Attendance PWA
-const CACHE_NAME = 'planta14-cadetes-v1';
+const CACHE_NAME = 'planta14-cadetes-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
