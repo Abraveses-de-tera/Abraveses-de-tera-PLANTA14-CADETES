@@ -3,24 +3,33 @@
  * Supports LocalStorage (standalone offline) & Firebase Firestore real-time sync.
  */
 
-const STORAGE_KEYS = {
-  PLAYERS: 'planta14_cadetes_players',
-  SESSIONS: 'planta14_cadetes_sessions',
-  SETTINGS: 'planta14_cadetes_settings',
-  PIN_AUTH: 'planta14_cadetes_auth'
+const ACTIVE_TEAM = window.ACTIVE_TEAM || {
+  appName: 'PLANTA 14 CADETES',
+  teamName: 'Planta14 Cadetes',
+  subtitle: 'Fútbol Sala Femenino • Cadetes',
+  firestoreDoc: 'planta14_cadetes',
+  storageKeys: {
+    PLAYERS: 'planta14_cadetes_players',
+    SESSIONS: 'planta14_cadetes_sessions',
+    SETTINGS: 'planta14_cadetes_settings',
+    PIN_AUTH: 'planta14_cadetes_auth'
+  },
+  defaultPlayers: [
+    { id: 'p_2', name: 'Carlota', number: 2, position: 'Ala', active: true },
+    { id: 'p_3', name: 'Dania', number: 3, position: 'Cierre', active: true },
+    { id: 'p_6', name: 'Laurina', number: 6, position: 'Ala', active: true },
+    { id: 'p_7', name: 'Deva', number: 7, position: 'Universal', active: true },
+    { id: 'p_8', name: 'Samantha', number: 8, position: 'Ala', active: true },
+    { id: 'p_10', name: 'Claudia', number: 10, position: 'Ala', active: true },
+    { id: 'p_11', name: 'Melany', number: 11, position: 'Pívot', active: true },
+    { id: 'p_17', name: 'Ainara', number: 17, position: 'Cierre', active: true },
+    { id: 'p_19', name: 'Alba', number: 19, position: 'Portera', active: true }
+  ]
 };
 
-const DEFAULT_PLAYERS = [
-  { id: 'p_2', name: 'Carlota', number: 2, position: 'Ala', active: true },
-  { id: 'p_3', name: 'Dania', number: 3, position: 'Cierre', active: true },
-  { id: 'p_6', name: 'Laurina', number: 6, position: 'Ala', active: true },
-  { id: 'p_7', name: 'Deva', number: 7, position: 'Universal', active: true },
-  { id: 'p_8', name: 'Samantha', number: 8, position: 'Ala', active: true },
-  { id: 'p_10', name: 'Claudia', number: 10, position: 'Ala', active: true },
-  { id: 'p_11', name: 'Melany', number: 11, position: 'Pívot', active: true },
-  { id: 'p_17', name: 'Ainara', number: 17, position: 'Cierre', active: true },
-  { id: 'p_19', name: 'Alba', number: 19, position: 'Portera', active: true }
-];
+const STORAGE_KEYS = ACTIVE_TEAM.storageKeys;
+
+const DEFAULT_PLAYERS = ACTIVE_TEAM.defaultPlayers;
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyC6Bw8AnNCNk7nV8OnWQZeLwfO6spoEpJo",
@@ -33,8 +42,8 @@ const DEFAULT_FIREBASE_CONFIG = {
 };
 
 const DEFAULT_SETTINGS = {
-  teamName: 'Planta14 Cadetes',
-  teamSubtitle: 'Fútbol Sala Femenino • Cadetes',
+  teamName: ACTIVE_TEAM.teamName,
+  teamSubtitle: ACTIVE_TEAM.subtitle,
   seasonStart: '2026-10-01',
   seasonEnd: '2027-07-31',
   pin: '1414',
@@ -368,8 +377,8 @@ class StorageEngine {
   // --- Backup: JSON Export / Import ---
   exportBackup() {
     const data = {
-      app: 'PLANTA 14 CADETES',
-      team: 'Planta14 Cadetes',
+      app: ACTIVE_TEAM.appName,
+      team: ACTIVE_TEAM.teamName,
       exportDate: new Date().toISOString(),
       version: 1,
       players: this.players,
@@ -459,7 +468,7 @@ class StorageEngine {
   listenToFirebase() {
     if (!this.firestoreDb) return;
 
-    const teamDocRef = this.firestoreDb.collection('iyanapp_teams').doc('planta14_cadetes');
+    const teamDocRef = this.firestoreDb.collection('iyanapp_teams').doc(ACTIVE_TEAM.firestoreDoc);
 
     teamDocRef.onSnapshot({ includeMetadataChanges: true }, (doc) => {
       // Ignore local pending writes so we don't trigger re-renders or rollbacks on self
@@ -557,7 +566,7 @@ class StorageEngine {
     if (!this.firebaseInitialized || !this.firestoreDb) return;
 
     try {
-      const teamDocRef = this.firestoreDb.collection('iyanapp_teams').doc('planta14_cadetes');
+      const teamDocRef = this.firestoreDb.collection('iyanapp_teams').doc(ACTIVE_TEAM.firestoreDoc);
       if (type === 'players') {
         await teamDocRef.set({ players: this.players, lastUpdated: Date.now() }, { merge: true });
       } else if (type === 'session') {
@@ -586,7 +595,7 @@ class StorageEngine {
   async syncDeleteFirebase(dateStr) {
     if (!this.firebaseInitialized || !this.firestoreDb) return;
     try {
-      const teamDocRef = this.firestoreDb.collection('iyanapp_teams').doc('planta14_cadetes');
+      const teamDocRef = this.firestoreDb.collection('iyanapp_teams').doc(ACTIVE_TEAM.firestoreDoc);
       const updatePayload = {};
       updatePayload[`sessions.${dateStr}`] = firebase.firestore.FieldValue.delete();
       await teamDocRef.update(updatePayload);
@@ -598,7 +607,7 @@ class StorageEngine {
   async syncAllToFirebase() {
     if (!this.firebaseInitialized || !this.firestoreDb) return;
     try {
-      const teamDocRef = this.firestoreDb.collection('iyanapp_teams').doc('planta14_cadetes');
+      const teamDocRef = this.firestoreDb.collection('iyanapp_teams').doc(ACTIVE_TEAM.firestoreDoc);
       await teamDocRef.set({
         players: this.players,
         sessions: this.sessions,
